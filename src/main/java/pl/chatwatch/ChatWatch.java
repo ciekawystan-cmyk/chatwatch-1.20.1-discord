@@ -1,0 +1,21 @@
+package pl.chatwatch;
+
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.minecraft.client.option.KeyBinding;
+import net.minecraft.client.util.InputUtil;
+import org.lwjgl.glfw.GLFW;
+
+public class ChatWatch implements ClientModInitializer {
+    @Override
+    public void onInitializeClient() {
+        Store.load();
+        Discord.load();
+        KeyBinding key = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "Otworz ChatWatch", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_M, "ChatWatch"));
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            while (key.wasPressed()) client.setScreen(new WatchScreen());
+        });
+    }
+}
